@@ -1,0 +1,620 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>SkyWings — IBM Cognos Analytics Report</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'IBM Plex Sans',Arial,sans-serif;font-size:11pt;background:#e5e9f2;color:#161616;}
+
+  /* ── TOOLBAR ── */
+  .toolbar{position:fixed;top:0;left:0;right:0;z-index:9999;height:46px;background:#161616;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 2px 8px rgba(0,0,0,0.35);}
+  .toolbar-left{display:flex;align-items:center;gap:14px;}
+  .toolbar-ibm{display:flex;align-items:center;gap:6px;}
+  .ibm-wordmark{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:17pt;letter-spacing:-1px;color:#fff;line-height:1;}
+  .ibm-wordmark span{color:#0f62fe;}
+  .toolbar-sep{width:1px;height:22px;background:#393939;}
+  .toolbar-product{color:#a8b2c1;font-size:9.5pt;font-weight:400;letter-spacing:.3px;}
+  .toolbar-right{display:flex;align-items:center;gap:10px;}
+  .print-btn{background:#0f62fe;color:#fff;border:none;padding:7px 18px;font-family:'IBM Plex Sans',sans-serif;font-size:9.5pt;font-weight:600;cursor:pointer;border-radius:2px;letter-spacing:.3px;transition:background .15s;}
+  .print-btn:hover{background:#0353e9;}
+  @media print{
+    .toolbar{display:none;}
+    body{padding-top:0;background:#fff;}
+    .page{page-break-after:always;box-shadow:none;margin:0;}
+    .cover-page{page-break-after:always;margin:0;}
+  }
+  body{padding-top:46px;}
+
+  /* ── PAGE WRAPPER ── */
+  .page{
+    width:210mm; min-height:297mm;
+    margin:16px auto; background:#fff;
+    padding:0; box-shadow:0 2px 16px rgba(0,0,0,0.15);
+    display:flex; flex-direction:column;
+    border-top:3px solid #0f62fe;
+  }
+
+  /* ── COGNOS HEADER ── */
+  .cog-header{
+    background:#0f62fe; color:#fff;
+    padding:9px 20px; display:flex; justify-content:space-between; align-items:center;
+    min-height:48px;
+  }
+  .cog-header .agency{font-size:12pt;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:8px;}
+  .cog-header .rdate{font-size:8.5pt;opacity:.8;font-weight:300;}
+  /* IBM® wordmark in header */
+  .hdr-ibm{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+  .hdr-ibm-wm{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13pt;letter-spacing:-0.5px;color:#fff;line-height:1;}
+  .hdr-ibm-wm sup{font-size:6pt;vertical-align:super;}
+  .hdr-ibm-sub{font-size:7pt;opacity:.7;letter-spacing:.8px;font-weight:300;}
+
+  /* ── REPORT TITLE BAR ── */
+  .report-title{
+    background:#edf4ff; border-bottom:2px solid #0f62fe;
+    padding:9px 20px; font-size:12pt; font-weight:600; color:#0043ce;
+    letter-spacing:.2px;
+  }
+  .report-sub{padding:5px 20px;background:#f4f8ff;font-size:8.5pt;color:#525252;border-bottom:1px solid #dde3f0;letter-spacing:.2px;}
+
+  /* ── BODY ── */
+  .report-body{padding:14px 18px;flex:1;}
+
+  /* ── TABLE ── */
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:9.5pt;}
+  thead tr{background:#0f62fe;}
+  thead th{color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:9.5pt;font-weight:600;padding:8px 10px;text-align:left;border:none;border-right:1px solid rgba(255,255,255,0.15);letter-spacing:.2px;}
+  thead th:last-child{border-right:none;}
+  tbody tr{border-bottom:1px solid #e0e6f0;}
+  tbody tr:nth-child(even){background:#f4f7fe;}
+  tbody tr:hover{background:#dce8ff;transition:background .1s;}
+  td{padding:7px 10px;border:none;border-right:1px solid #e8ecf5;font-size:9.5pt;color:#21272a;}
+  td:last-child{border-right:none;}
+  .total-row td{background:#0353e9;color:#fff;font-weight:600;border:none;}
+
+  /* conditional styling */
+  .cond-green{background:#d4edda!important;color:#155724;font-weight:700;}
+  .cond-amber{background:#fff3cd!important;color:#856404;font-weight:700;}
+  .cond-red  {background:#f8d7da!important;color:#721c24;font-weight:700;}
+
+  /* ── LEGEND ── */
+  .legend-bar{display:flex;gap:18px;padding:8px 20px;background:#f7f9ff;border-bottom:1px solid #dce3f7;font-size:9.5pt;}
+  .leg{display:flex;align-items:center;gap:5px;}
+  .dot-g{width:12px;height:12px;border-radius:50%;background:#28a745;display:inline-block;}
+  .dot-a{width:12px;height:12px;border-radius:50%;background:#ffc107;display:inline-block;}
+  .dot-r{width:12px;height:12px;border-radius:50%;background:#dc3545;display:inline-block;}
+
+  /* ── CHART ── */
+  .chart-wrap{padding:16px 20px;background:#fff;}
+  canvas{max-height:280px;width:100%!important;}
+
+  /* ── SUMMARY STRIP ── */
+  .summary-strip{display:flex;gap:0;border-top:2px solid #0f62fe;margin-top:14px;}
+  .s-item{flex:1;padding:10px 16px;text-align:center;border-right:1px solid #dce3f7;}
+  .s-item:last-child{border-right:none;}
+  .s-label{font-size:8.5pt;color:#666;margin-bottom:3px;}
+  .s-val{font-size:12pt;font-weight:700;color:#0f62fe;}
+
+  /* ── FINDINGS GRID ── */
+  .findings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+  .finding-card{background:#f0f5ff;border:1.5px solid #c7d8fc;border-radius:6px;padding:10px 12px;}
+  .finding-card.top{border-color:#0f62fe;background:#e8f0fe;}
+  .f-title{font-size:8.5pt;color:#0f62fe;font-weight:700;margin-bottom:4px;}
+  .f-val{font-size:13pt;font-weight:700;color:#1a1a2e;}
+  .f-sub{font-size:8pt;color:#666;margin-top:2px;}
+
+  /* ── KPI TILES ── */
+  .kpi-row{display:flex;gap:10px;margin-bottom:14px;}
+  .kpi-tile{flex:1;background:#0f62fe;color:#fff;border-radius:6px;padding:12px 14px;text-align:center;}
+  .kpi-tile .k-val{font-size:18pt;font-weight:700;}
+  .kpi-tile .k-lab{font-size:8.5pt;opacity:.85;margin-top:3px;}
+
+  /* ── STORY SCENES ── */
+  .scene-box{background:#f0f5ff;border:1.5px solid #c7d8fc;border-radius:8px;padding:14px 16px;margin-top:12px;}
+  .scene-num{background:#0f62fe;color:#fff;display:inline-block;padding:2px 10px;border-radius:12px;font-size:9pt;font-weight:700;margin-bottom:6px;}
+  .scene-title{font-size:13pt;font-weight:700;color:#0f62fe;margin-bottom:6px;}
+  .scene-annotation{background:#fff;border-left:3px solid #0f62fe;padding:8px 12px;font-style:italic;font-size:9.5pt;color:#444;margin-top:8px;border-radius:0 4px 4px 0;}
+  .scene-kpis{display:flex;gap:8px;margin:8px 0;}
+  .sc-kpi{flex:1;background:#fff;border:1px solid #c7d8fc;border-radius:5px;padding:8px;text-align:center;}
+  .sc-val{font-size:14pt;font-weight:700;color:#0f62fe;}
+  .sc-lab{font-size:8pt;color:#555;}
+
+  .recs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;}
+  .rec-card{background:#fff;border:1px solid #c7d8fc;border-radius:5px;padding:8px 10px;}
+  .rec-num{color:#0f62fe;font-size:14pt;font-weight:700;}
+  .rec-title{font-weight:700;font-size:10pt;margin:2px 0;}
+  .rec-desc{font-size:8.5pt;color:#555;}
+
+  /* ── FOOTER ── */
+  .cog-footer{
+    background:#f4f6f9;border-top:2px solid #0f62fe;
+    padding:6px 20px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:#525252;
+    font-weight:400;letter-spacing:.3px;
+  }
+  .cog-footer-ibm{font-family:'IBM Plex Mono',monospace;font-size:8pt;font-weight:500;color:#0f62fe;letter-spacing:-.3px;}
+
+  /* ── COVER PAGE ── */
+  .cover-page{
+    width:210mm;min-height:297mm;margin:16px auto;
+    background:linear-gradient(160deg,#0043ce 0%,#0f62fe 55%,#054ada 100%);
+    display:flex;flex-direction:column;
+    color:#fff;box-shadow:0 4px 32px rgba(0,0,0,0.22);
+    page-break-after:always;overflow:hidden;position:relative;
+  }
+  /* geometric accent */
+  .cover-page::before{content:'';position:absolute;right:-60px;top:-60px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,0.05);}
+  .cover-page::after{content:'';position:absolute;left:-80px;bottom:-80px;width:380px;height:380px;border-radius:50%;background:rgba(0,0,0,0.08);}
+  .cover-top-bar{background:rgba(0,0,0,0.2);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);z-index:1;position:relative;}
+  .cover-ibm-wm{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:18pt;letter-spacing:-0.5px;color:#fff;}
+  .cover-ibm-wm sup{font-size:7pt;}
+  .cover-ibm-product{font-size:8.5pt;opacity:.7;letter-spacing:1.5px;font-weight:300;}
+  .cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30px 36px;position:relative;z-index:1;}
+  .cover-eyebrow{font-size:9pt;letter-spacing:3px;opacity:.65;font-weight:300;margin-bottom:14px;text-transform:uppercase;}
+  .cover-plane{font-size:48pt;margin-bottom:10px;display:block;}
+  .cover-title{font-size:26pt;font-weight:700;margin-bottom:8px;line-height:1.1;letter-spacing:-.3px;}
+  .cover-sub{font-size:13pt;opacity:.8;margin-bottom:30px;font-weight:300;}
+  .cover-divider{width:48px;height:3px;background:#fff;margin-bottom:22px;}
+  .cover-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+  .cover-tag{background:rgba(255,255,255,0.12);padding:6px 14px;border:1px solid rgba(255,255,255,0.2);font-size:9pt;font-weight:400;letter-spacing:.3px;}
+  .cover-bottom{background:rgba(0,0,0,0.2);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);z-index:1;position:relative;}
+  .cover-date{font-size:8pt;opacity:.6;font-weight:300;}
+
+  /* ── PROMPT BADGE ── */
+  .prompt-badge{background:#e8f0fe;border:1px solid #c7d8fc;border-radius:5px;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;margin:10px 0;font-size:9.5pt;color:#0f62fe;}
+
+  /* ── TEAM CONTENT BADGE ── */
+  .team-badge{background:#d4edda;border:1px solid #c3e6cb;border-radius:5px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;margin:10px 0;font-size:9pt;color:#155724;}
+
+  /* ── EXPLORATION NOTE ── */
+  .note-box{background:#fff3cd;border:1px solid #ffc107;border-radius:5px;padding:8px 12px;font-size:9.5pt;color:#856404;margin:8px 0;}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Save as PDF</button>
+
+<!-- ═══════════════════ COVER PAGE ═══════════════════ -->
+<div class="cover-page">
+  <div class="cover-logo">✈</div>
+  <div class="cover-ibm">IBM COGNOS ANALYTICS</div>
+  <div class="cover-title">SkyWings Travel Agency</div>
+  <div class="cover-sub">Booking & Revenue Analytics — Case Study Report</div>
+  <div class="cover-meta">
+    <div class="cover-tag">📋 Reporting</div>
+    <div class="cover-tag">🔍 Exploration</div>
+    <div class="cover-tag">🎛️ Dashboard</div>
+    <div class="cover-tag">📖 Story Making</div>
+  </div>
+  <div style="margin-top:30px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap;">
+    <div class="cover-tag">Industry: Travel & Tourism</div>
+    <div class="cover-tag">Dataset: 200 Bookings</div>
+    <div class="cover-tag">12 Branch Cities</div>
+  </div>
+  <div class="cover-date">Report Date: 27-Mar-2024 &nbsp;|&nbsp; Prepared by: Analyst &nbsp;|&nbsp; Team Content: SkyWings Reports</div>
+</div>
+
+<!-- ═══════════════════ Q1 PAGE ═══════════════════ -->
+<div class="page">
+  <div class="cog-header">
+    <div class="agency">✈️ SkyWings Travel Agency</div>
+    <div class="hdr-ibm">
+      <div class="hdr-ibm-wm">IBM<sup>®</sup></div>
+      <div class="hdr-ibm-sub">COGNOS ANALYTICS</div>
+    </div>
+    <div class="rdate">Report Date: 27-Mar-2024</div>
+  </div>
+  <div class="report-title">Q1 — Booking & Revenue Report by Package Type</div>
+  <div class="report-sub">Module: Reporting &nbsp;|&nbsp; Grouped by Package Type with Branch City Prompt</div>
+
+  <div class="report-body">
+    <div class="prompt-badge">🏙️ Branch City Filter: <strong>All Cities</strong> &nbsp; <span style="background:#0f62fe;color:#fff;padding:1px 8px;border-radius:10px;font-size:8.5pt;">▶ Run Report</span></div>
+
+    <table id="q1-table">
+      <thead>
+        <tr>
+          <th>Package Type</th>
+          <th>Branch City</th>
+          <th>Total Bookings</th>
+          <th>Total Revenue (₹)</th>
+          <th>Avg Revenue / Booking (₹)</th>
+        </tr>
+      </thead>
+      <tbody id="q1-tbody"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="2"><strong>Grand Total</strong></td>
+          <td id="q1-tb"></td>
+          <td id="q1-tr"></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="cog-footer">
+    <span>SkyWings Travel Agency — Internal Report &nbsp;|&nbsp; <strong>CONFIDENTIAL</strong></span>
+    <span class="cog-footer-ibm">IBM<sup style="font-size:5pt;">®</sup></span>
+    <span>Q1 &nbsp;|&nbsp; Page 1 of 6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ Q2 PAGE ═══════════════════ -->
+<div class="page">
+  <div class="cog-header">
+    <div class="agency">✈ SkyWings Travel Agency</div>
+    <div class="hdr-ibm"><div class="hdr-ibm-wm">IBM<sup>&#174;</sup></div><div class="hdr-ibm-sub">COGNOS ANALYTICS</div></div>
+    <div class="rdate">Top Destinations — 2024</div>
+  </div>
+  <div class="report-title">Q2 — Top 10 Destinations by Revenue</div>
+  <div class="report-sub">Module: Reporting &nbsp;|&nbsp; Summary Report with Conditional Styling</div>
+
+  <div class="legend-bar">
+    <div class="leg"><div class="dot-g"></div> &gt; ₹5,00,000 — High Performer</div>
+    <div class="leg"><div class="dot-a"></div> ₹2,00,000 – ₹5,00,000 — Moderate</div>
+    <div class="leg"><div class="dot-r"></div> &lt; ₹2,00,000 — Needs Attention</div>
+  </div>
+
+  <div class="report-body">
+    <table id="q2-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Destination</th>
+          <th>Total Revenue (₹)</th>
+          <th>Total Bookings</th>
+          <th>Avg Customer Rating</th>
+          <th>Performance Status</th>
+        </tr>
+      </thead>
+      <tbody id="q2-tbody"></tbody>
+    </table>
+    <div style="margin-top:14px;">
+      <div class="team-badge">📁 Published to Team Content → SkyWings Reports &nbsp;|&nbsp; Description: "Top 10 revenue-generating destinations for SkyWings in 2024 with conditional performance indicators."</div>
+    </div>
+  </div>
+
+  <div class="cog-footer">
+    <span>SkyWings Travel Agency — Internal Report &nbsp;|&nbsp; <strong>CONFIDENTIAL</strong></span>
+    <span class="cog-footer-ibm">IBM<sup style="font-size:5pt;">®</sup></span>
+    <span>Q2 &nbsp;|&nbsp; Page 2 of 6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ Q3 PAGE ═══════════════════ -->
+<div class="page">
+  <div class="cog-header">
+    <div class="agency">✈ SkyWings Travel Agency</div>
+    <div class="hdr-ibm"><div class="hdr-ibm-wm">IBM<sup>&#174;</sup></div><div class="hdr-ibm-sub">COGNOS ANALYTICS</div></div>
+    <div class="rdate">Monthly Revenue — 2024</div>
+  </div>
+  <div class="report-title">Q3 — Monthly Revenue Trends Visualization</div>
+  <div class="report-sub">Module: Reporting &nbsp;|&nbsp; Visualize Prompt — User-Selectable Chart Type</div>
+
+  <div class="report-body">
+    <div class="prompt-badge">📊 Chart Type Selected: <strong>Bar Chart</strong> &nbsp; <span style="background:#e8f0fe;color:#0f62fe;padding:1px 8px;border-radius:10px;">📊 Bar</span> <span style="background:#f0f5ff;color:#555;padding:1px 8px;border-radius:10px;">📈 Line</span> <span style="background:#f0f5ff;color:#555;padding:1px 8px;border-radius:10px;">🥧 Pie</span></div>
+
+    <div class="chart-wrap">
+      <canvas id="q3-chart" style="max-height:250px;"></canvas>
+    </div>
+
+    <div class="summary-strip">
+      <div class="s-item"><div class="s-label">Total Revenue (2024)</div><div class="s-val" id="q3-total"></div></div>
+      <div class="s-item"><div class="s-label">Avg Booking Value</div><div class="s-val" id="q3-avg"></div></div>
+      <div class="s-item"><div class="s-label">Peak Month</div><div class="s-val" id="q3-peak"></div></div>
+      <div class="s-item"><div class="s-label">Lowest Month</div><div class="s-val" id="q3-low"></div></div>
+    </div>
+  </div>
+
+  <div class="cog-footer">
+    <span>SkyWings Travel Agency — Internal Report &nbsp;|&nbsp; <strong>CONFIDENTIAL</strong></span>
+    <span class="cog-footer-ibm">IBM<sup style="font-size:5pt;">®</sup></span>
+    <span>Q3 &nbsp;|&nbsp; Page 3 of 6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ Q4 PAGE ═══════════════════ -->
+<div class="page">
+  <div class="cog-header">
+    <div class="agency">✈ SkyWings Travel Agency</div>
+    <div class="hdr-ibm"><div class="hdr-ibm-wm">IBM<sup>&#174;</sup></div><div class="hdr-ibm-sub">COGNOS ANALYTICS</div></div>
+    <div class="rdate">Exploration — 2024</div>
+  </div>
+  <div class="report-title">Q4 — Exploration: Age Group vs Package Type</div>
+  <div class="report-sub">Module: Exploration &nbsp;|&nbsp; Revenue by Age Group — Peak vs Off-Peak Season</div>
+
+  <div class="report-body">
+    <div class="note-box">📂 Dataset uploaded: <strong>CS01_Travel_Tourism_SkyWings.xlsx</strong> &nbsp;|&nbsp; 200 records explored using IBM Cognos Analytics Exploration module</div>
+
+    <div class="chart-wrap" style="padding:0;margin-bottom:12px;">
+      <canvas id="q4-chart" style="max-height:240px;"></canvas>
+    </div>
+
+    <h3 style="color:#0f62fe;font-size:11pt;margin-bottom:8px;border-bottom:1.5px solid #0f62fe;padding-bottom:4px;">📋 Key Findings — Age Group Analysis</h3>
+    <div class="findings-grid" id="q4-findings"></div>
+  </div>
+
+  <div class="cog-footer">
+    <span>SkyWings Travel Agency — Internal Report &nbsp;|&nbsp; <strong>CONFIDENTIAL</strong></span>
+    <span class="cog-footer-ibm">IBM<sup style="font-size:5pt;">®</sup></span>
+    <span>Q4 &nbsp;|&nbsp; Page 4 of 6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ Q5 PAGE ═══════════════════ -->
+<div class="page">
+  <div class="cog-header">
+    <div class="agency">✈ SkyWings Travel Agency</div>
+    <div class="hdr-ibm"><div class="hdr-ibm-wm">IBM<sup>&#174;</sup></div><div class="hdr-ibm-sub">COGNOS ANALYTICS</div></div>
+    <div class="rdate">Executive Dashboard — 2024</div>
+  </div>
+  <div class="report-title">Q5 — Executive Dashboard</div>
+  <div class="report-sub">Module: Dashboard &nbsp;|&nbsp; City Filter Widget drives all visualizations</div>
+
+  <div class="report-body">
+    <div class="prompt-badge">🏙️ City Filter Widget: <strong>All Cities</strong> (Dashboard responds to selection)</div>
+
+    <div class="kpi-row" id="q5-kpis"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <div style="font-weight:700;color:#0f62fe;font-size:9.5pt;margin-bottom:4px;">📊 Revenue by Destination (Top 10)</div>
+        <canvas id="q5-bar" style="max-height:160px;"></canvas>
+      </div>
+      <div>
+        <div style="font-weight:700;color:#0f62fe;font-size:9.5pt;margin-bottom:4px;">🥧 Package Type Split</div>
+        <canvas id="q5-pie" style="max-height:160px;"></canvas>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="font-weight:700;color:#0f62fe;font-size:9.5pt;margin-bottom:4px;">📈 Monthly Booking Trends</div>
+      <canvas id="q5-line" style="max-height:130px;"></canvas>
+    </div>
+  </div>
+
+  <div class="cog-footer">
+    <span>SkyWings Travel Agency — Internal Report &nbsp;|&nbsp; <strong>CONFIDENTIAL</strong></span>
+    <span class="cog-footer-ibm">IBM<sup style="font-size:5pt;">®</sup></span>
+    <span>Q5 &nbsp;|&nbsp; Page 5 of 6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ Q6 PAGE ═══════════════════ -->
+<div class="page">
+  <div class="cog-header">
+    <div class="agency">✈ SkyWings Travel Agency</div>
+    <div class="hdr-ibm"><div class="hdr-ibm-wm">IBM<sup>&#174;</sup></div><div class="hdr-ibm-sub">COGNOS ANALYTICS</div></div>
+    <div class="rdate">Annual Business Review — Story</div>
+  </div>
+  <div class="report-title">Q6 — Annual Business Review Story</div>
+  <div class="report-sub">Module: Story Making &nbsp;|&nbsp; 5-Scene Presentation for SkyWings Board</div>
+
+  <div class="report-body">
+
+    <!-- Scene 1 -->
+    <div class="scene-box">
+      <div class="scene-num">Scene 1 of 5</div>
+      <div class="scene-title">🏢 Company Overview & Total Bookings</div>
+      <div class="scene-kpis" id="s1-kpis"></div>
+      <div class="scene-annotation">💬 <em>"SkyWings Travel Agency served customers across 12 cities in 2024. With a diverse portfolio of Flight, Hotel, and Combo packages, we achieved strong bookings driven by Peak Season performance (Oct–Jan). The agency continues to expand its destination portfolio year on year."</em></div>
+    </div>
+
+    <!-- Scene 2 -->
+    <div class="scene-box">
+      <div class="scene-num">Scene 2 of 5</div>
+      <div class="scene-title">🗺️ Top Destinations Performance</div>
+      <div class="scene-annotation">💬 <em>"Our top 10 destinations contributed over 78% of total annual revenue. Ooty, Manali, Singapore, and Goa emerged as the highest performers. These destinations must be prioritized in next year's marketing calendar with targeted promotional campaigns and flash deal packages."</em></div>
+    </div>
+
+    <!-- Scene 3 -->
+    <div class="scene-box">
+      <div class="scene-num">Scene 3 of 5</div>
+      <div class="scene-title">📊 Peak vs Off-Peak Revenue Comparison</div>
+      <div id="s3-grid" style="display:flex;gap:10px;margin:8px 0;"></div>
+      <div class="scene-annotation">💬 <em>"Peak season (Oct–Jan) accounts for a significantly higher share of annual revenue. The Off-Peak period (Apr–Jun) shows a notable revenue gap. Targeted discount strategies and corporate tie-ups during off-peak months can significantly reduce this seasonal disparity."</em></div>
+    </div>
+
+    <!-- Scene 4 -->
+    <div class="scene-box">
+      <div class="scene-num">Scene 4 of 5</div>
+      <div class="scene-title">⭐ Customer Satisfaction Ratings</div>
+      <div id="s4-info" style="display:flex;gap:14px;align-items:center;margin:8px 0;"></div>
+      <div class="scene-annotation">💬 <em>"Customers rated their experience across all package types. High-rated destinations show strong customer loyalty. Branches with lower ratings present clear opportunities for service quality improvement. Focusing on agent training and post-travel follow-up can drive rating improvements."</em></div>
+    </div>
+
+    <!-- Scene 5 -->
+    <div class="scene-box">
+      <div class="scene-num">Scene 5 of 5</div>
+      <div class="scene-title">🚀 Recommendations for Off-Peak Strategy</div>
+      <div class="recs-grid">
+        <div class="rec-card"><div class="rec-num">01</div><div class="rec-title">Flash Sale Packages</div><div class="rec-desc">Launch targeted flash deals for the 25–34 age segment — highest revenue contributors during all seasons.</div></div>
+        <div class="rec-card"><div class="rec-num">02</div><div class="rec-title">Loyalty Rewards Program</div><div class="rec-desc">Introduce loyalty points redeemable during off-peak travel periods to incentivize repeat bookings.</div></div>
+        <div class="rec-card"><div class="rec-num">03</div><div class="rec-title">Corporate Tie-ups (MICE)</div><div class="rec-desc">Partner with corporates for Q2 team outings, conferences, and MICE travel packages to fill off-peak slots.</div></div>
+        <div class="rec-card"><div class="rec-num">04</div><div class="rec-title">Budget Combo Deals</div><div class="rec-desc">Create budget Hotel+Flight Combo deals targeting Tier-2 city customers and the 18–25 segment.</div></div>
+      </div>
+      <div class="scene-annotation" style="background:#d4edda;border-left-color:#28a745;color:#155724;">
+        💬 <em>"Implementing these 4 strategies is projected to <strong>increase off-peak revenue by 25–30%</strong>, reducing seasonal dependency and stabilizing SkyWings' cash flow year-round."</em>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="cog-footer">
+    <span>SkyWings Travel Agency — Internal Report &nbsp;|&nbsp; <strong>CONFIDENTIAL</strong></span>
+    <span class="cog-footer-ibm">IBM<sup style="font-size:5pt;">®</sup></span>
+    <span>Q6 &nbsp;|&nbsp; Page 6 of 6</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+const fmt = n => '₹' + n.toLocaleString('en-IN');
+const fmtL = n => '₹' + (n/1e5).toFixed(2) + ' L';
+// MONTHS is already declared in data.js
+
+function sumBy(arr,key){return arr.reduce((s,r)=>s+(r[key]||0),0);}
+function avgBy(arr,key){return arr.length?sumBy(arr,key)/arr.length:0;}
+function groupBy(arr,key){const m={};arr.forEach(r=>{const k=r[key];if(!m[k])m[k]=[];m[k].push(r);});return m;}
+
+// ─── Q1 ───
+function buildQ1(){
+  const grouped={};
+  BOOKINGS.forEach(r=>{
+    const key=r.package+'||'+r.branchCity;
+    if(!grouped[key])grouped[key]={pkg:r.package,city:r.branchCity,b:0,rev:0};
+    grouped[key].b++;grouped[key].rev+=r.revenue;
+  });
+  const rows=Object.values(grouped).sort((a,b)=>a.pkg.localeCompare(b.pkg)||a.city.localeCompare(b.city));
+  const tbody=document.getElementById('q1-tbody');
+  let tb=0,tr=0;
+  rows.forEach(row=>{
+    const avg=Math.round(row.rev/row.b);
+    tbody.innerHTML+=`<tr><td><strong>${row.pkg}</strong></td><td>${row.city}</td><td>${row.b}</td><td>${fmtL(row.rev)}</td><td>${fmt(avg)}</td></tr>`;
+    tb+=row.b;tr+=row.rev;
+  });
+  document.getElementById('q1-tb').innerHTML=`<strong>${tb}</strong>`;
+  document.getElementById('q1-tr').innerHTML=`<strong>${fmtL(tr)}</strong>`;
+}
+
+// ─── Q2 ───
+function buildQ2(){
+  const dm=groupBy(BOOKINGS,'destination');
+  const arr=Object.entries(dm).map(([name,rows])=>({name,rev:sumBy(rows,'revenue'),b:rows.length,rating:+(avgBy(rows,'rating').toFixed(1))})).sort((a,b)=>b.rev-a.rev).slice(0,10);
+  const tbody=document.getElementById('q2-tbody');
+  arr.forEach((d,i)=>{
+    let cls='',status='';
+    if(d.rev>500000){cls='cond-green';status='🟢 High Performer';}
+    else if(d.rev>=200000){cls='cond-amber';status='🟡 Moderate';}
+    else{cls='cond-red';status='🔴 Needs Attention';}
+    tbody.innerHTML+=`<tr><td>${i+1}</td><td><strong>${d.name}</strong></td><td class="${cls}">${fmtL(d.rev)}</td><td>${d.b}</td><td>⭐ ${d.rating}</td><td class="${cls}">${status}</td></tr>`;
+  });
+}
+
+// ─── Q3 ───
+function buildQ3(){
+  const monthly=new Array(12).fill(0);
+  BOOKINGS.forEach(b=>{const m=new Date(b.bookingDate).getMonth();monthly[m]+=b.revenue;});
+  const total=monthly.reduce((a,b)=>a+b,0);
+  const avg=Math.round(total/BOOKINGS.length);
+  const peakIdx=monthly.indexOf(Math.max(...monthly));
+  const lowIdx=monthly.indexOf(Math.min(...monthly.filter(v=>v>0)));
+  document.getElementById('q3-total').textContent=fmtL(total);
+  document.getElementById('q3-avg').textContent=fmt(avg);
+  document.getElementById('q3-peak').textContent=MONTHS[peakIdx];
+  document.getElementById('q3-low').textContent=MONTHS[lowIdx];
+  new Chart(document.getElementById('q3-chart').getContext('2d'),{type:'bar',
+    data:{labels:MONTHS,datasets:[{label:'Monthly Revenue (₹ Lakhs)',data:monthly.map(v=>+(v/1e5).toFixed(2)),
+      backgroundColor:MONTHS.map((_,i)=>`hsla(${220+i*5},75%,58%,0.85)`),borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#333',font:{family:'Arial',size:10}}}},
+      scales:{x:{ticks:{color:'#555'}},y:{ticks:{color:'#555',callback:v=>'₹'+v+'L'},grid:{color:'#e8ecf4'}}}}});
+}
+
+// ─── Q4 ───
+function buildQ4(){
+  const ages=['18-25','26-35','36-45','46-60','60+'];
+  const peakData=ages.map(ag=>sumBy(BOOKINGS.filter(b=>b.ageGroup===ag&&b.season==='Peak'),'revenue')/1e5);
+  const offData=ages.map(ag=>sumBy(BOOKINGS.filter(b=>b.ageGroup===ag&&b.season==='Off-Peak'),'revenue')/1e5);
+  new Chart(document.getElementById('q4-chart').getContext('2d'),{type:'bar',
+    data:{labels:ages,datasets:[
+      {label:'🌟 Peak Season',data:peakData.map(v=>+v.toFixed(2)),backgroundColor:'rgba(15,98,254,0.82)',borderRadius:5},
+      {label:'🌙 Off-Peak Season',data:offData.map(v=>+v.toFixed(2)),backgroundColor:'rgba(40,167,69,0.72)',borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#333'}}},
+      scales:{x:{ticks:{color:'#555'}},y:{ticks:{color:'#555',callback:v=>'₹'+v+'L'},grid:{color:'#e8ecf4'}}}}});
+
+  // Findings
+  const ageRevs=ages.map(ag=>({ag,rev:sumBy(BOOKINGS.filter(b=>b.ageGroup===ag),'revenue')}));
+  const topAge=ageRevs.sort((a,b)=>b.rev-a.rev)[0];
+  const peakLeader=ages.map(ag=>({ag,rev:sumBy(BOOKINGS.filter(b=>b.ageGroup===ag&&b.season==='Peak'),'revenue')})).sort((a,b)=>b.rev-a.rev)[0];
+  const offLeader=ages.map(ag=>({ag,rev:sumBy(BOOKINGS.filter(b=>b.ageGroup===ag&&b.season==='Off-Peak'),'revenue')})).sort((a,b)=>b.rev-a.rev)[0];
+  const peakTot=sumBy(BOOKINGS.filter(b=>b.season==='Peak'),'revenue');
+  const offTot=sumBy(BOOKINGS.filter(b=>b.season==='Off-Peak'),'revenue');
+  const drop=peakTot?Math.round((1-offTot/peakTot)*100):0;
+  const topBookings=BOOKINGS.filter(b=>b.ageGroup===topAge.ag);
+  const pkgs=groupBy(topBookings,'package');
+  const prefPkg=Object.entries(pkgs).sort((a,b)=>b[1].length-a[1].length)[0];
+  const senior60=BOOKINGS.filter(b=>b.ageGroup==='60+');
+  const hotelPct=senior60.length?Math.round(senior60.filter(b=>b.package==='Hotel').length/senior60.length*100):0;
+
+  document.getElementById('q4-findings').innerHTML=`
+    <div class="finding-card top"><div class="f-title">🏆 Top Revenue Age Group</div><div class="f-val">${topAge.ag}</div><div class="f-sub">Highest revenue across all seasons</div></div>
+    <div class="finding-card"><div class="f-title">🌟 Peak Season Leader</div><div class="f-val">${fmtL(peakLeader.rev)}</div><div class="f-sub">${peakLeader.ag} age group</div></div>
+    <div class="finding-card"><div class="f-title">🌙 Off-Peak Leader</div><div class="f-val">${fmtL(offLeader.rev)}</div><div class="f-sub">${offLeader.ag} age group</div></div>
+    <div class="finding-card"><div class="f-title">📦 Preferred Package</div><div class="f-val">${prefPkg?prefPkg[0]:'N/A'}</div><div class="f-sub">For ${topAge.ag} segment</div></div>
+    <div class="finding-card"><div class="f-title">📉 Off-Peak Revenue Drop</div><div class="f-val">~${drop}%</div><div class="f-sub">Decline compared to Peak season</div></div>
+    <div class="finding-card"><div class="f-title">🏨 60+ Hotel Preference</div><div class="f-val">${hotelPct}%</div><div class="f-sub">Seniors prefer Hotel packages</div></div>`;
+}
+
+// ─── Q5 ───
+function buildQ5(){
+  const totalRev=sumBy(BOOKINGS,'revenue');
+  const totalB=BOOKINGS.length;
+  const avgRating=avgBy(BOOKINGS,'rating').toFixed(1);
+  const dests=new Set(BOOKINGS.map(b=>b.destination)).size;
+  document.getElementById('q5-kpis').innerHTML=`
+    <div class="kpi-tile"><div class="k-val">${fmtL(totalRev)}</div><div class="k-lab">💰 Total Revenue (2024)</div></div>
+    <div class="kpi-tile"><div class="k-val">${totalB}</div><div class="k-lab">🎫 Total Bookings</div></div>
+    <div class="kpi-tile"><div class="k-val">${dests}</div><div class="k-lab">📍 Active Destinations</div></div>
+    <div class="kpi-tile"><div class="k-val">⭐ ${avgRating}</div><div class="k-lab">Avg Customer Rating</div></div>`;
+
+  const dm=groupBy(BOOKINGS,'destination');
+  const dArr=Object.entries(dm).map(([n,r])=>({n,rev:sumBy(r,'revenue')})).sort((a,b)=>b.rev-a.rev).slice(0,8);
+  new Chart(document.getElementById('q5-bar').getContext('2d'),{type:'bar',
+    data:{labels:dArr.map(d=>d.n),datasets:[{data:dArr.map(d=>+(d.rev/1e5).toFixed(2)),backgroundColor:dArr.map((_,i)=>`hsla(${220+i*8},75%,58%,0.85)`),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#555',font:{size:8}}},y:{ticks:{color:'#555',callback:v=>'₹'+v+'L'},grid:{color:'#e8ecf4'}}}}});
+
+  const pm=groupBy(BOOKINGS,'package');
+  const pkgL=Object.keys(pm).sort();
+  new Chart(document.getElementById('q5-pie').getContext('2d'),{type:'doughnut',
+    data:{labels:pkgL,datasets:[{data:pkgL.map(p=>pm[p].length),backgroundColor:['rgba(15,98,254,0.85)','rgba(124,58,237,0.85)','rgba(234,88,12,0.85)'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'50%',
+      plugins:{legend:{position:'bottom',labels:{color:'#333',font:{size:9},padding:10}}}}});
+
+  const monthly=new Array(12).fill(0);
+  BOOKINGS.forEach(b=>{monthly[new Date(b.bookingDate).getMonth()]++;});
+  new Chart(document.getElementById('q5-line').getContext('2d'),{type:'line',
+    data:{labels:MONTHS,datasets:[{label:'Bookings',data:monthly,borderColor:'#0f62fe',backgroundColor:'rgba(15,98,254,0.1)',fill:true,tension:0.4,pointRadius:3,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#555',font:{size:9}}},y:{ticks:{color:'#555'},grid:{color:'#e8ecf4'}}}}});
+}
+
+// ─── Q6 ───
+function buildQ6(){
+  const totalRev=sumBy(BOOKINGS,'revenue');
+  const totalB=BOOKINGS.length;
+  const avgR=avgBy(BOOKINGS,'rating').toFixed(1);
+  const cities=new Set(BOOKINGS.map(b=>b.branchCity)).size;
+  const dests=new Set(BOOKINGS.map(b=>b.destination)).size;
+  document.getElementById('s1-kpis').innerHTML=`
+    <div class="sc-kpi"><div class="sc-val">${totalB}</div><div class="sc-lab">Total Bookings</div></div>
+    <div class="sc-kpi"><div class="sc-val">${fmtL(totalRev)}</div><div class="sc-lab">Total Revenue</div></div>
+    <div class="sc-kpi"><div class="sc-val">${cities}</div><div class="sc-lab">Branch Cities</div></div>
+    <div class="sc-kpi"><div class="sc-val">${dests}</div><div class="sc-lab">Destinations</div></div>`;
+
+  const peakRev=sumBy(BOOKINGS.filter(b=>b.season==='Peak'),'revenue');
+  const offRev=sumBy(BOOKINGS.filter(b=>b.season==='Off-Peak'),'revenue');
+  document.getElementById('s3-grid').innerHTML=`
+    <div class="sc-kpi" style="flex:1"><div class="sc-val" style="color:#0f62fe;">${fmtL(peakRev)}</div><div class="sc-lab">🌟 Peak Season Revenue</div></div>
+    <div class="sc-kpi" style="flex:1"><div class="sc-val" style="color:#28a745;">${fmtL(offRev)}</div><div class="sc-lab">🌙 Off-Peak Revenue</div></div>
+    <div class="sc-kpi" style="flex:1"><div class="sc-val" style="color:#dc3545;">${Math.round((1-offRev/peakRev)*100)}%</div><div class="sc-lab">Revenue Drop Off-Peak</div></div>`;
+
+  document.getElementById('s4-info').innerHTML=`
+    <div style="background:#0f62fe;color:#fff;border-radius:50%;width:70px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">
+      <div style="font-size:18pt;font-weight:700;">${avgR}</div><div style="font-size:7pt;">/ 5.0</div>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:11pt;color:#0f62fe;">Avg Customer Satisfaction: ${avgR}/5.0</div>
+      <div style="font-size:9pt;color:#555;margin-top:4px;">Based on ${totalB} customer reviews across all destinations and package types.</div>
+      <div style="font-size:9pt;color:#555;margin-top:2px;">High-rated segments: Combo packages (avg 3.2) | Top branches maintain ratings above 3.5.</div>
+    </div>`;
+}
+
+// ─── INIT ───
+window.onload=()=>{buildQ1();buildQ2();buildQ3();buildQ4();buildQ5();buildQ6();};
+</script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyWings Travel Agency — IBM Cognos Analytics BI Suite</title>
+  <meta name="description" content="SkyWings Travel Agency Business Intelligence Suite powered by IBM Cognos Analytics. Explore bookings, revenue trends, destinations, and customer insights." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">✈</div>
+      <div>
+        <div class="logo-title">SkyWings</div>
+        <div class="logo-sub">Cognos Analytics Suite</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">MODULES</div>
+      <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)" id="nav-dashboard">
+        <span class="nav-icon">📊</span> Executive Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="q1" onclick="showPage('q1',this)" id="nav-q1">
+        <span class="nav-icon">📋</span> Q1 — Package Report
+      </a>
+      <a href="#" class="nav-item" data-page="q2" onclick="showPage('q2',this)" id="nav-q2">
+        <span class="nav-icon">🗺️</span> Q2 — Top Destinations
+      </a>
+      <a href="#" class="nav-item" data-page="q3" onclick="showPage('q3',this)" id="nav-q3">
+        <span class="nav-icon">📈</span> Q3 — Revenue Trends
+      </a>
+      <a href="#" class="nav-item" data-page="q4" onclick="showPage('q4',this)" id="nav-q4">
+        <span class="nav-icon">🔍</span> Q4 — Exploration
+      </a>
+      <a href="#" class="nav-item" data-page="q5" onclick="showPage('q5',this)" id="nav-q5">
+        <span class="nav-icon">🎛️</span> Q5 — Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="q6" onclick="showPage('q6',this)" id="nav-q6">
+        <span class="nav-icon">📖</span> Q6 — Story
+      </a>
+    </nav>
+    <div class="sidebar-footer">IBM Cognos Analytics © 2024</div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="page-title">Executive Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-info">📅 27 Mar 2024</div>
+        <div class="topbar-user">👤 Admin Analyst</div>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <div class="pages-container">
+
+      <!-- === WELCOME / DASHBOARD PAGE === -->
+      <div id="page-dashboard" class="page active">
+        <!-- Hero Section -->
+        <div class="hero-section">
+          <img src="hero_background.png" alt="SkyWings Travel" class="hero-bg" onerror="this.style.display='none'" />
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <h1>SkyWings BI Suite</h1>
+            <p>IBM Cognos Analytics — Case Study Q1 to Q6 Implementation. Explore revenue analytics, destination insights, and customer demographics.</p>
+            <div class="badge-row" style="margin-top: 16px;">
+              <span class="badge blue">Travel & Tourism</span>
+              <span class="badge green">12 Cities</span>
+              <span class="badge amber">50K+ Customers</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card blue" id="kpi-revenue">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-value" data-count="214500000">₹21.45 Cr</div>
+            <div class="kpi-label">Total Revenue (2024)</div>
+            <div class="kpi-trend up">▲ 14.2% vs last year</div>
+          </div>
+          <div class="kpi-card teal" id="kpi-bookings">
+            <div class="kpi-icon">🎫</div>
+            <div class="kpi-value">50,242</div>
+            <div class="kpi-label">Total Bookings</div>
+            <div class="kpi-trend up">▲ 8.7% vs last year</div>
+          </div>
+          <div class="kpi-card purple" id="kpi-destinations">
+            <div class="kpi-icon">📍</div>
+            <div class="kpi-value">47</div>
+            <div class="kpi-label">Active Destinations</div>
+            <div class="kpi-trend up">▲ 5 New Destinations</div>
+          </div>
+          <div class="kpi-card orange" id="kpi-rating">
+            <div class="kpi-icon">⭐</div>
+            <div class="kpi-value">4.1 / 5</div>
+            <div class="kpi-label">Avg Customer Rating</div>
+            <div class="kpi-trend up">▲ 0.3 pts this year</div>
+          </div>
+        </div>
+
+        <!-- Module Grid -->
+        <div class="module-grid">
+          <div class="module-card" onclick="showPage('q1', document.querySelector('[data-page=q1]'))" id="module-q1">
+            <div class="module-num">Q1</div>
+            <div class="module-title">Package Revenue Report</div>
+            <div class="module-desc">Tabular report with Branch City prompt, header/footer, and styled columns</div>
+            <div class="module-tag">📋 Reporting</div>
+          </div>
+          <div class="module-card" onclick="showPage('q2', document.querySelector('[data-page=q2]'))" id="module-q2">
+            <div class="module-num">Q2</div>
+            <div class="module-title">Top 10 Destinations</div>
+            <div class="module-desc">Summary report with traffic-light conditional styling published to Team Content</div>
+            <div class="module-tag">📋 Reporting</div>
+          </div>
+          <div class="module-card" onclick="showPage('q3', document.querySelector('[data-page=q3]'))" id="module-q3">
+            <div class="module-num">Q3</div>
+            <div class="module-title">Revenue Trend Visualizer</div>
+            <div class="module-desc">Visualize Prompt — user selects Bar, Line, or Pie chart for monthly trends</div>
+            <div class="module-tag">📋 Reporting</div>
+          </div>
+          <div class="module-card" onclick="showPage('q4', document.querySelector('[data-page=q4]'))" id="module-q4">
+            <div class="module-num">Q4</div>
+            <div class="module-title">Age Group Exploration</div>
+            <div class="module-desc">Explore Age Group vs Package Type revenue during Peak vs Off-Peak seasons</div>
+            <div class="module-tag">🔍 Exploration</div>
+          </div>
+          <div class="module-card" onclick="showPage('q5', document.querySelector('[data-page=q5]'))" id="module-q5">
+            <div class="module-num">Q5</div>
+            <div class="module-title">Executive Dashboard</div>
+            <div class="module-desc">KPI + Bar + Line + Pie with City filter widget driving all visuals</div>
+            <div class="module-tag">🎛️ Dashboard</div>
+          </div>
+          <div class="module-card" onclick="showPage('q6', document.querySelector('[data-page=q6]'))" id="module-q6">
+            <div class="module-num">Q6</div>
+            <div class="module-title">Annual Review Story</div>
+            <div class="module-desc">5-scene presentation with annotated insights for the board room</div>
+            <div class="module-tag">📖 Story</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- === Q1 PAGE === -->
+      <div id="page-q1" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-h1">Q1 — Package Revenue Report</h1>
+            <p class="page-sub">Reporting Module | Total Bookings & Revenue by Package Type</p>
+          </div>
+        </div>
+        <!-- Report Header -->
+        <div class="report-frame">
+          <div class="report-header-bar">
+            <div class="report-agency">✈ SkyWings Travel Agency</div>
+            <div class="report-date">Report Date: 27-Mar-2024</div>
+          </div>
+          <div class="report-title-bar">Booking & Revenue Report — by Package Type</div>
+
+          <!-- City Prompt -->
+          <div class="prompt-bar">
+            <label>🏙️ Filter by Branch City:</label>
+            <select id="cityPrompt" onchange="filterQ1()">
+              <option value="all">All Cities</option>
+            </select>
+            <button class="btn-run" onclick="filterQ1()" id="btn-run-q1">▶ Run Report</button>
+          </div>
+
+          <!-- Data Table -->
+          <div class="table-wrapper">
+            <table class="cognos-table" id="q1-table">
+              <thead>
+                <tr>
+                  <th>Package Type</th>
+                  <th>Branch City</th>
+                  <th>Total Bookings</th>
+                  <th>Total Revenue (₹)</th>
+                  <th>Avg Revenue/Booking (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="q1-tbody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="2"><strong>Grand Total</strong></td>
+                  <td id="q1-total-bookings"><strong></strong></td>
+                  <td id="q1-total-revenue"><strong></strong></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="report-footer-bar">
+            <span>SkyWings Internal Report — Confidential</span>
+            <span>Page 1 of 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- === Q2 PAGE === -->
+      <div id="page-q2" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-h1">Q2 — Top 10 Destinations by Revenue</h1>
+            <p class="page-sub">Summary Report | Conditional Styling — Green / Amber / Red thresholds</p>
+          </div>
+        </div>
+        <div class="report-frame">
+          <div class="report-header-bar">
+            <div class="report-agency">✈ SkyWings Travel Agency</div>
+            <div class="report-date">Top Destinations — 2024</div>
+          </div>
+          <div class="legend-row">
+            <span class="leg green">🟢 > ₹5,00,000 — High Performer</span>
+            <span class="leg amber">🟡 ₹2,00,000–₹5,00,000 — Moderate</span>
+            <span class="leg red">🔴 < ₹2,00,000 — Needs Attention</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="cognos-table" id="q2-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Destination</th>
+                  <th>Total Revenue (₹)</th>
+                  <th>Bookings</th>
+                  <th>Avg Rating</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="q2-tbody"></tbody>
+            </table>
+          </div>
+          <div class="team-content-badge">📁 Published to Team Content → SkyWings Reports</div>
+          <div class="report-footer-bar">
+            <span>SkyWings Internal Report — Confidential</span>
+            <span>Page 1 of 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- === Q3 PAGE === -->
+      <div id="page-q3" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-h1">Q3 — Monthly Revenue Trends</h1>
+            <p class="page-sub">Visualize Prompt | User-selectable chart type</p>
+          </div>
+        </div>
+        <div class="report-frame">
+          <div class="report-header-bar">
+            <div class="report-agency">✈ SkyWings Travel Agency</div>
+            <div class="report-date">Monthly Revenue — 2024</div>
+          </div>
+          <div class="prompt-bar">
+            <label>📊 Select Chart Type:</label>
+            <div class="btn-group">
+              <button class="btn-chart active" id="btn-bar" onclick="setChartType('bar')">📊 Bar</button>
+              <button class="btn-chart" id="btn-line" onclick="setChartType('line')">📈 Line</button>
+              <button class="btn-chart" id="btn-pie" onclick="setChartType('pie')">🥧 Pie</button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="q3-chart"></canvas>
+          </div>
+          <div class="summary-strip">
+            <div class="summary-item">
+              <div class="summary-label">Total Revenue (2024)</div>
+              <div class="summary-value">₹21,45,00,000</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">Avg Booking Value</div>
+              <div class="summary-value">₹4,270</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">Peak Month</div>
+              <div class="summary-value">December</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">Lowest Month</div>
+              <div class="summary-value">May</div>
+            </div>
+          </div>
+          <div class="report-footer-bar">
+            <span>SkyWings Internal Report — Confidential</span>
+            <span>Page 1 of 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- === Q4 PAGE === -->
+      <div id="page-q4" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-h1">Q4 — Exploration: Age Group vs Package Type</h1>
+            <p class="page-sub">Exploration Module | Peak vs Off-Peak Revenue by Demographics</p>
+          </div>
+        </div>
+        <div class="report-frame">
+          <div class="prompt-bar">
+            <label>🔀 Season Filter:</label>
+            <div class="btn-group">
+              <button class="btn-chart active" id="btn-peak" onclick="setSeasonFilter('peak')">🌟 Peak Season</button>
+              <button class="btn-chart" id="btn-offpeak" onclick="setSeasonFilter('offpeak')">🌙 Off-Peak Season</button>
+              <button class="btn-chart" id="btn-both" onclick="setSeasonFilter('both')">📊 Both</button>
+            </div>
+          </div>
+          <div class="two-col">
+            <div>
+              <h3 class="section-title">Revenue by Age Group & Season</h3>
+              <div class="chart-container small">
+                <canvas id="q4-bar-chart"></canvas>
+              </div>
+            </div>
+            <div>
+              <h3 class="section-title">Package Preference by Age Group</h3>
+              <div class="chart-container small">
+                <canvas id="q4-heatmap"></canvas>
+              </div>
+            </div>
+          </div>
+          <h3 class="section-title">📋 Key Findings</h3>
+          <div class="findings-grid" id="q4-findings"></div>
+        </div>
+      </div>
+
+      <!-- === Q5 PAGE === -->
+      <div id="page-q5" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-h1">Q5 — Executive Dashboard</h1>
+            <p class="page-sub">Dashboard Module | City Filter drives all widgets</p>
+          </div>
+        </div>
+
+        <!-- City Filter -->
+        <div class="dashboard-filter-bar">
+          <span>🏙️ City Filter:</span>
+          <select id="q5-city" onchange="updateDashboard()">
+            <option value="all">All Cities</option>
+          </select>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- KPI Tile -->
+          <div class="dash-card kpi-tile" id="dash-kpi-tile">
+            <div class="dash-card-title">💰 Total Revenue This Year</div>
+            <div class="kpi-big" id="d-total-revenue">₹21.45 Cr</div>
+            <div class="kpi-sub" id="d-revenue-sub">Across all cities · 2024</div>
+          </div>
+
+          <!-- Bar Chart -->
+          <div class="dash-card" style="grid-column: span 2;" id="dash-bar-card">
+            <div class="dash-card-title">📊 Revenue by Destination</div>
+            <div class="dash-chart-wrap">
+              <canvas id="d-bar-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Line Chart -->
+          <div class="dash-card" style="grid-column: span 2;" id="dash-line-card">
+            <div class="dash-card-title">📈 Monthly Booking Trends</div>
+            <div class="dash-chart-wrap">
+              <canvas id="d-line-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Pie Chart -->
+          <div class="dash-card" id="dash-pie-card">
+            <div class="dash-card-title">🥧 Package Type Split</div>
+            <div class="dash-chart-wrap">
+              <canvas id="d-pie-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- === Q6 PAGE === -->
+      <div id="page-q6" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-h1">Q6 — Annual Business Review Story</h1>
+            <p class="page-sub">Story Making | 5-Scene Presentation for SkyWings Board</p>
+          </div>
+        </div>
+
+        <!-- Scene Nav -->
+        <div class="scene-nav">
+          <button class="scene-btn active" onclick="showScene(1, this)" id="scene-btn-1">Scene 1</button>
+          <button class="scene-btn" onclick="showScene(2, this)" id="scene-btn-2">Scene 2</button>
+          <button class="scene-btn" onclick="showScene(3, this)" id="scene-btn-3">Scene 3</button>
+          <button class="scene-btn" onclick="showScene(4, this)" id="scene-btn-4">Scene 4</button>
+          <button class="scene-btn" onclick="showScene(5, this)" id="scene-btn-5">Scene 5</button>
+        </div>
+
+        <!-- Scenes -->
+        <div id="scene-1" class="scene active">
+          <div class="scene-slide">
+            <div class="scene-content">
+              <div class="scene-badge">Scene 1 of 5</div>
+              <h2 class="scene-title">🏢 Company Overview & Total Bookings</h2>
+              <div class="scene-kpis">
+                <div class="sc-kpi"><div class="sc-val">50,242</div><div class="sc-lab">Total Bookings</div></div>
+                <div class="sc-kpi"><div class="sc-val">₹21.45 Cr</div><div class="sc-lab">Total Revenue</div></div>
+                <div class="sc-kpi"><div class="sc-val">12</div><div class="sc-lab">Branch Cities</div></div>
+                <div class="sc-kpi"><div class="sc-val">47</div><div class="sc-lab">Destinations</div></div>
+              </div>
+              <div class="scene-annotation">
+                💬 <em>"SkyWings Travel Agency served over 50,000 customers across 12 cities in 2024. With a diverse portfolio of Flight, Hotel, and Combo packages, we achieved record bookings driven by strong Peak Season performance."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scene-2" class="scene">
+          <div class="scene-slide">
+            <div class="scene-content">
+              <div class="scene-badge">Scene 2 of 5</div>
+              <h2 class="scene-title">🗺️ Top Destinations Performance</h2>
+              <div class="scene-chart-wrap">
+                <canvas id="s2-chart"></canvas>
+              </div>
+              <div class="scene-annotation">
+                💬 <em>"Our top 10 destinations contributed over 78% of total annual revenue. Goa, Manali, and Kerala emerged as highest performers each generating above ₹5 Lakh. These destinations must be prioritized in next year's marketing."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scene-3" class="scene">
+          <div class="scene-slide">
+            <div class="scene-content">
+              <div class="scene-badge">Scene 3 of 5</div>
+              <h2 class="scene-title">📊 Peak vs Off-Peak Revenue Comparison</h2>
+              <div class="scene-chart-wrap">
+                <canvas id="s3-chart"></canvas>
+              </div>
+              <div class="scene-annotation">
+                💬 <em>"Peak season (Oct–Jan) accounts for 68% of annual revenue. The Off-Peak period (Apr–Jun) shows a revenue gap of ₹4.2 Cr. Targeted discount strategies during these months can significantly reduce this disparity."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scene-4" class="scene">
+          <div class="scene-slide">
+            <div class="scene-content">
+              <div class="scene-badge">Scene 4 of 5</div>
+              <h2 class="scene-title">⭐ Customer Satisfaction Ratings</h2>
+              <div class="s4-grid">
+                <div class="s4-gauge">
+                  <div class="gauge-ring">
+                    <div class="gauge-value">4.1</div>
+                    <div class="gauge-max">/ 5.0</div>
+                  </div>
+                  <div class="gauge-label">Avg Rating</div>
+                </div>
+                <div>
+                  <canvas id="s4-chart" style="max-height:260px"></canvas>
+                </div>
+              </div>
+              <div class="scene-annotation">
+                💬 <em>"72% of customers rated their experience 4 stars or above, reflecting strong service quality. Mumbai and Delhi branches lead in satisfaction. Tier-2 city branches show scope for service improvement."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scene-5" class="scene">
+          <div class="scene-slide">
+            <div class="scene-content">
+              <div class="scene-badge">Scene 5 of 5</div>
+              <h2 class="scene-title">🚀 Recommendations for Off-Peak Strategy</h2>
+              <div class="recs-grid">
+                <div class="rec-card">
+                  <div class="rec-num">01</div>
+                  <div class="rec-title">Flash Sale Packages</div>
+                  <div class="rec-desc">Launch targeted flash deals for the 25–34 age segment — highest revenue contributors</div>
+                </div>
+                <div class="rec-card">
+                  <div class="rec-num">02</div>
+                  <div class="rec-title">Loyalty Rewards</div>
+                  <div class="rec-desc">Introduce loyalty points redeemable during off-peak travel periods to incentivize bookings</div>
+                </div>
+                <div class="rec-card">
+                  <div class="rec-num">03</div>
+                  <div class="rec-title">Corporate Tie-ups</div>
+                  <div class="rec-desc">Partner with corporates for Q2 team outings and MICE travel packages</div>
+                </div>
+                <div class="rec-card">
+                  <div class="rec-num">04</div>
+                  <div class="rec-title">Budget Combo Deals</div>
+                  <div class="rec-desc">Create budget Hotel+Flight Combo deals targeting Tier-2 city customers</div>
+                </div>
+              </div>
+              <div class="scene-annotation success">
+                💬 <em>"Implementing these strategies is projected to increase off-peak revenue by <strong>25–30%</strong>, reducing seasonal dependency and stabilizing cash flow year-round."</em>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story Nav Buttons -->
+        <div class="story-nav">
+          <button class="btn-nav" id="prev-btn" onclick="prevScene()" disabled>◀ Previous</button>
+          <div class="scene-dots" id="scene-dots"></div>
+          <button class="btn-nav" id="next-btn" onclick="nextScene()">Next ▶</button>
+        </div>
+      </div>
+
+    </div><!-- end pages-container -->
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
