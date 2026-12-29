@@ -35,12 +35,22 @@ const PAGE_TITLES = {
   q6: 'Q6 — Annual Business Review Story',
 };
 
+function toggleSidebar(forceState) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (!sb) return;
+  const open = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+  sb.classList.toggle('open', open);
+  if (bd) bd.classList.toggle('open', open);
+}
+
 function showPage(id, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + id).classList.add('active');
   if (el) el.classList.add('active');
   document.getElementById('page-title').textContent = PAGE_TITLES[id] || id;
+  toggleSidebar(false);
 
   // Smooth scroll to top
   document.querySelector('.pages-container').scrollTo({ top: 0, behavior: 'smooth' });

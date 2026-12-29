@@ -45,15 +45,25 @@
       <a href="#" class="nav-item" data-page="q6" onclick="showPage('q6',this)" id="nav-q6">
         <span class="nav-icon">📖</span> Q6 — Story
       </a>
+      <div class="nav-label" style="margin-top: 12px;">REPORTS</div>
+      <a href="cognos_report.html" class="nav-item" target="_blank" rel="noopener">
+        <span class="nav-icon">📄</span> Printable Report
+      </a>
+      <a href="SkyWings_CognosReport.pdf" class="nav-item" target="_blank" rel="noopener">
+        <span class="nav-icon">📑</span> PDF Report
+      </a>
     </nav>
     <div class="sidebar-footer">IBM Cognos Analytics © 2024</div>
   </aside>
 
+  <!-- Mobile Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
   <!-- Main Content -->
   <main class="main-content">
     <!-- Top Bar -->
     <header class="topbar">
-      <div class="topbar-left">
+      <div class="topbar-left" style="display:flex;align-items:center;">
+        <button class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" onclick="toggleSidebar()">☰</button>
         <span id="page-title">Executive Dashboard</span>
       </div>
       <div class="topbar-right">
@@ -76,8 +86,8 @@
             <p>IBM Cognos Analytics — Case Study Q1 to Q6 Implementation. Explore revenue analytics, destination insights, and customer demographics.</p>
             <div class="badge-row" style="margin-top: 16px;">
               <span class="badge blue">Travel & Tourism</span>
-              <span class="badge green">12 Cities</span>
-              <span class="badge amber">50K+ Customers</span>
+              <span class="badge green">8 Branch Cities</span>
+              <span class="badge amber">200 Bookings</span>
             </div>
           </div>
         </div>
